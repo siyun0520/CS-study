@@ -1,0 +1,24 @@
+CS.md
+attachments/
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.webp
+.obsidian/
+.trash/
+.space/
+
+# 커밋 안할 모든 폴더 차단
+AI/
+Algorithm/
+Backend/
+Cloud Computing and distributed systems/
+Frontend/
+Operating Systems/
+SAP/
+UNIX/
+데이터베이스설계/
+시스템보안/
+취준/
+컴퓨터네트워크/
