@@ -16,3 +16,4 @@ index        = log₂(set 수)
 tag          = 32 − index − 바이트 오프셋
 ```
 
+![[Pasted image 20261207210550.png]]
