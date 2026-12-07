@@ -77,12 +77,26 @@ For fixed cache capacity, highter associativity leads to higher hit rates
 
 - (a) Direct-mapped → 7회
 - (b) 2-way set-associative → 7회
+	- 2way 인데도 hit이 발생하지 않는 이유는 다시 접근하려는 블록이 이미 LRU에 의해 제거되기 때문
 - (c) 4-way set-associative → 4회
+	- 4,5,7번째 cache hit
 
 **문제 31.** 블록 1024개, 8-word(32B) 블록, 32비트 주소입니다.
 
 - (a) 데이터 용량은 몇 KB입니까?
+	- 32KB
 - (b) DM, 4-way, FA 각각의 index와 tag 비트 수는?
+	- DM index 10비트 tag 17비트
+	- 4way index 8비트 tag 19비트
+	- FA index 0비트 tag 27비트
 - (c) DM에서 valid까지 포함한 전체 비트 수는 몇 Kibit입니까?
+	- 8word 블록이라 32B x 8 = 256비트
+	- 블록 하나 = 데이터 256 + tag 17 + valid 1 = 274Bit
+	- 전체 = 1024 x 274 = 274Kibit
 
 **문제 32.** 블록 128개, 블록 크기 32바이트인 direct-mapped 캐시입니다. byte 주소 5000의 블록 주소, offset, index, tag는?
+- 블록주소 = 5000 / 32 = 156
+- offset = 5000 mod 32 = 8
+	- 블록 주소 구할 때 나온 나머지가 offset임
+- index = 156 mod 128 = 28
+- tag = 156 / 128 = 1
