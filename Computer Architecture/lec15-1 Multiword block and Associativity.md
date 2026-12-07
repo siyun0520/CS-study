@@ -2,9 +2,6 @@
 
 - 멀티워드블록
 	- 캐시 블록(라인) 하나를 여러개의 word로 구성 -> cache miss 발생했을 때 인접한 데이터를 한꺼번에 가져오는 구조
-	- 블록이 여러 word이면 offset이 두 부분으로 나뉨
-	- byte offset : word 안에서 몇 번째 바이트인지
-	- block offset : 블록 안에서 몇번째 word인지
 ![[Pasted image 20261207131954.png]]
 
 
@@ -27,6 +24,7 @@
 |n-way set-associative|정해진 set 안의 n칸 중 아무 곳|log₂(set 수)|n (병렬 비교기 n개와 n-to-1 MUX)|
 |Fully associative|캐시 어디든|없음|전체 블록 수|
 ```
+byte offset = log2(블록 바이트 수)
 set 수 = 블록 수 ÷ n
 index  = 블록 주소 mod set 수
 tag    = 블록 주소 ÷ set 수
@@ -50,26 +48,36 @@ For fixed cache capacity, highter associativity leads to higher hit rates
 교재의 4-way set-associative 캐시 그림입니다. 32비트 byte 주소를 쓰고, 블록 하나는 one-word(32비트 데이터)이며, **index 범위가 0~511**입니다.
 
 - (a) 캐시에 저장되는 데이터 용량은 몇 KB입니까? 
-	- 
+	- 8KB
+		- set 수 = 512 
+		- 블록 수 = 512 x 4 = 2048
+		- 데이터 용량 = 2048 x 4바이트 = 2KB x 4 = 8KB
 - (b) 데이터 용량과 블록 크기를 그대로 두고 4-way를 direct-mapped로 바꾸면 index는 몇 비트입니까? 
-	- 
+	- 11비트
 - (c) 4-way 구조와 데이터 용량을 그대로 두고 블록 크기를 8바이트로 늘렸습니다. 예 또는 아니오로 답하세요. 
     - 1. byte offset 필드가 2비트에서 3비트로 늘어난다.
-	    - 
+	    - 예
+	    - 바이트 오프셋 = 블록 안에서 몇 번째 비트인가 = log<sub>2</sub> (블록 바이트 수) = log<sub>2</sub>8 = 3
     - 2. 블록이 커져서 spatial locality의 손실이 생긴다.
-	    - 
+	    - 아니오
+	    - 블록이 커지면 한번에 이웃 데이터를 더 많이 가져온다 그래서 spatial locality를 더 잘 활용할 수 있게 된다
+	    - 손실이 아니라 이득.
+	    - 블록이 커졌을 때 생기는 문제는 블록 수가 줄어 자리 경쟁이 심해지고, miss penalty가 커지는 것임
     - 3. index 범위가 늘어나서, 주소에서 index가 차지하는 영역이 넓어지고 tag 범위는 1비트 줄어든다.
-	    - 
+	    - 아니오
+	    - index는 9비트에서 8비트로 줄어들고 tag는 변하지 않는다
     - 4. 주소에서 tag로 쓰이는 범위는 31~12번째 비트가 된다.
-	    - 
+	    - 아니오
+	    - tag는 변경 전후 모두 31~11 번째 비트 (21비트)
+- 블록이 4바이트에서 8바이트가 됨 → 바이트 오프셋이 3비트로 증가 → 캐시 용량은 8KB 그대로인데 블록 하나의 크기가 커졌으니 블록 수는 절반이 됨 → set 수도 512개에서 256개로 절반이 됨 → 가리킬 set이 줄어들었으니까 index는 8비트가 됨
 
 ### 변형 문제
 
 **문제 30.** one-word 블록 8개짜리 캐시입니다. 블록 주소 0, 8, 16, 0, 8, 24, 0 순서로 접근합니다. 처음에는 비어 있고, 교체는 LRU를 씁니다. 다음 각 구조의 miss 수는?
 
-- (a) Direct-mapped
-- (b) 2-way set-associative
-- (c) 4-way set-associative
+- (a) Direct-mapped → 7회
+- (b) 2-way set-associative → 7회
+- (c) 4-way set-associative → 4회
 
 **문제 31.** 블록 1024개, 8-word(32B) 블록, 32비트 주소입니다.
 
