@@ -59,7 +59,134 @@ CALL userPROC();
 
 - Stored Procedure의 활용
 	- STD 테이블 생성
+```sql
+CREATE TABLE STD
+(
+SNO INT PRIMARY KEY,
+SNAME VARCHAR(14) NOT NULL,
+AGE INT NOT NULL
+);
+```
+- 이 테이블에 데이터 삽입을 여러 번 수행
+	- 이때 Stored Procedure 활용
+- 매개변수 
+```SQL
+DELIMITER $$
+CREATE PROCEDURE ADD_STD
+(
+IN P_SNO INT,
+IN P_SNAME VARCHAR(14),
+IN P_AGE INT
+)
+BEGIN
+	INSERT INTO STD VALUES (P_SNO, P_SNAME, P_AGE);
 
+END $$
+DELIMITER;
+
+CALL ADD_STD(10,'PARK',21);
+CALL ADD_STD(20,'JANG',18);
+```
+```SQL
+DELIMITER $$
+CREATE PROCEDURE PRINT_STD(IN P_SNO INT)
+BEGIN
+	SELECT * FROM STD WHERE SNO = P_SNO;
+END $$
+DELIMITER ;
+
+CALL PRINT_STD(20);
+```
+
+- 조건에 따라 분기하는 명령 (이중 분기)
+```SQL
+IF 조건1 THEN
+	SQL 명령1;
+ELSEIF 조건2 THEN
+	SQL 명령2;
+	...
+ELSE
+	SQL 명령N;
+END IF;
+```
+
+```SQL
+DELIMITER $$
+CREATE PROCEDURE PRINT_NUM(IN NUM INT)
+BEGIN
+	IF(NUM>10) THEN
+		SELECT NUM;
+	ELSEIF(NUM<10)THEN
+		SELECT NUM * 10;
+	ELSE
+		SELECT POW(NUM,2);
+	END IF;
+END $$
+DELIMITER;
+```
+
+- CASE 문 - 조건에 따라 분기하는 명령 (다중 분기)
+```SQL
+// SELECT 문에서의 CASE 사용
+CASE
+	WHEN 조건1 THEN '반환 값'
+	WHEN 조건2 THEN '반환 값'
+	ELSE '반환 값'
+END;
+```
+```SQL
+// Stored Procedure 내에서의 CASE 사용
+CASE
+	WHEN 조건1 THEN
+		SQL 명령1;
+	WHEN 조건2 THEN
+		SQL 명령2;
+	ELSE
+		SQL 명령N;
+END CASE;
+```
+
+- EMP 테이블에 존재하는 7876번 사원의 급여가 1300 미만이면 LOW, 1300이상 2900미만이면 MIDDLE, 2900 이상이면 HIGH로 표시
+```SQL
+SELECT EMPNO, ENAME, JOB, SAL,
+(CASE
+	WHEN SAL < 1300 THEN 'LOW'
+	WHEN SAL < 2900 THEN 'MIDDLE'
+	ELSE 'HIGH'
+END)AS 'RANK'
+FROM EMP
+WHERE EMPNO = 7876;
+```
+
+- 앞의 SQL문을 응용하여 EMPNO를 입력받아 '이름(ENAME), 급여(SAL), 급여정도(HIGH, MIDDLE, LOW)' 를 구분하는 Stored Procedure를 작성한다
+
+```SQL
+DELIMITER $$
+CREATE PROCEDURE RANK_SAL (IN P_EMPNO INT(10))
+BEGIN
+	SELECT ENAME, SAL,
+		(CASE
+			WHEN SAL < 1300 THEN 'LOW'
+			WHEN SAL < 2900 THEN 'MIDDLE'
+			ELSE 'HIGH'
+		END) AS 'GRADE'
+	FROM EMP
+	WHERE EMPNO = P_EMPNO;
+END $$
+DELIMITER;
+
+CALL RANK_SAL(7876);
+```
+
+- WHILE문 
+	- 조건이 참인 동안 while 문 내의 명령을 반복함
+	- 
+
+
+
+
+
+---
 
 ```
 DELIMITER $$
