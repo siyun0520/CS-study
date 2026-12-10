@@ -1,18 +1,156 @@
-1. DEPT0 테이블에 DYEAR 컬럼을 추가한다. (데이터 형식은 VARCHAR(10)으로 한다.)
+#### 테이블 변경 및 제약조건
 
+- 테이블에 컬럼 추가
+	- 생성된 테이블 구조에 새로운 컬럼 추가
+```SQL
+ALTER TABLE 테이블 명
+ADD (COLUMN) 컬럼 명 데이터 형식;
+```
+
+```SQL
+ALTER TABLE STUDENT0
+ADD (GPA DECIMAL(2,1), STEL VARCHAR(20));
+또는
+ALTER TABLE STUDENT0 ADD GPA DECIMAL(2,1);
+ALTER TABLE STUDENT0 ADD STEL VARCHAR(20);
+```
+
+- 제약조건
+	- 종속성이 존재한다면 테이블의 삭제나 변경을 방지함
+	- NOT NULL
+	- UNIQUE
+	- CHECK
+	- PRIMARY KEY
+	- FOREIGN KEY
+- 제약조건 보기
+	- INFORMATION_SCHEMA 데이터베이스의 TABLE_CONSTRAINTS 테이블에 저장되어 있음
+
+```SQL
+DESC INFORMATION_SCHEMA.TABLE_CONSTRAINTS;
+
+SELECT CONSTRAINT_NAME, CONSTRAINT_TYPE, ENFORCED
+FROM INFORMATION_SCHEMA.TABLE_CONSTRAINTS
+WHERE TABLE_NAME = 'DEPT0';
+```
+- 제약조건 추가
+	- 테이블 수정을 통해 제약조건 추가
+```SQL
+ALTER TABLE 테이블 명
+ADD CONSTRAINT 제약조건이름
+제약조건(컬럼 명);
+```
+- 제약조건 UNIQUE 추가
+	- STD_UK_SNAME 이라는 제약 조건을 생성
+	- STUDENT0 테이블의 SNAME이 UNIQUE 조건을 가짐
+```SQL
+ALTER TABLE STUDENT0
+ADD CONSTRAINT STD_UK_SNAME UNIQUE(SNAME);
+```
+
+- 제약조건 UNIQUE 추가
+	- STD_CK_GPA 라는 제약조건 생성
+	- GPA의 범위가 0이상이고 4.5 이하라는 조건을 가짐
+```SQL
+ALTER TABLE STUDENT0
+ADD CONSTRAINT STD_CK_GPA
+CHECK (GPA >= 0 AND GPA <= 4.5);
+```
+
+- 제약조건 외래키 참조 추가
+	- FK_SDEPT라는 제약조건 생성
+	- STUDENT0의 SDEPT가 DEPT0의 DNO를 외래키로 참조
+```SQL
+ALTER TABLE STUDENT0
+ADD CONSTRAINT FK_SDEPT
+FOREIGN KEY(SDEPT) REFERENCES DEPT0(DNO);
+```
+
+- 테이블 생성 시 제약조건 추가
+```SQL
+CREATE TABLE TEST(
+ID VARCHAR(20),
+NAME VARCHAR(20) CHECK (LENGTH(NAME) < 6),
+AGE INT(3),
+CONSTRAINT PK_ID PRIMARY KEY(ID),
+CONSTRAINT CK_AGE CHECK(AGE > 19)
+);
+```
+- 테이블의 컬럼명 변경
+	- ALTER TABLE 테이블명 
+	- CHANGE 기존 컬럼명 변경할 컬럼명 컬럼 타입
+```SQL
+ALTER TABLE STUDENT0
+CHANGE SDEPT SDEPTNO INT(2);
+```
+- 테이블의 컬럼 타입 변경
+	- ALTER TABLE 테이블명 MODIFY 컬럼명 변경할 타입
+	- ALTER TABLE 테이블명 CHANGE 컬럼명 컬럼명 변경할 타입
+		- CHANGE로 컬럼명과 컬럼타입 변경을 동시에 할 수 있음
+```SQL
+ALTER TABLE STUDENT0
+MODIFY STEL VARCHAR(60);
+
+ALTER TABLE STUDENT0
+CHANGE STEL STELNO VARCHAR(60);
+```
+- NOT NULL 제약조건 추가
+	- ALTER TABLE 테이블명 MODIFY 컬럼명 컬럼타입 NOT NULL
+```SQL
+ALTER TABLE STUDENT0
+MODIFY STEL VARCHAR(60) NOT NULL;
+```
+
+- 제약조건 삭제
+```SQL
+ALTER TABLE 테이블명
+DROP 제약조건 제약조건이름;
+
+//PRIMARY KEY 삭제
+ALTER TABLE 테이블명
+DROP PRIMARY KEY;
+
+
+//UNIQUE 삭제
+ALTER TABLE 테이블명
+DROP INDEX 제약조건이름
+
+//컬럼 삭제
+ALTER TABLE 테이블명
+DROP COLUMN 컬럼명;
+```
+
+- 테이블명 변경
+```SQL
+RENAME TABLE 테이블명 TO 새 테이블명;
+
+ALTER TABLE 테이블명 RENAME 새 테이블명;
+```
+
+
+
+
+---
+예제
+
+1. DEPT0 테이블에 DYEAR 컬럼을 추가한다. (데이터 형식은 VARCHAR(10)으로 한다.)
+```sql
 ALTER TABLE DEPT0
 ADD DYEAR VARCHAR(10);
+```
+
 
 2. DYEAR 컬럼에 DYEAR의 범위가 1960이상 이고 2020이하인 CHECK 제약 조건을 설정한다. (제약 조건의 이름은 dept0_ck_dyear 로 한다.) 
 
+```sql
 ALTER TABLE DEPT0
 ADD CONSTRAINT dept0_ck_dyear
-CHECK (CAST (DYEAR AS UNSIGNED)
+CHECK (CAST(DYEAR AS UNSIGNED)
 BETWEEN 1960 AND 2020);
-
-A
+```
 
 3. DEPT0 테이블의 UNIQUE 제약 조건을 삭제한다. (삭제 후 DEPT0 테이블의 전체 제약조건을 확인한다.)
-
+```sql
 ALTER TABLE DEPT0
 DROP INDEX DNAME;
+```
+
