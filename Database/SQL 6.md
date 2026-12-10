@@ -1,27 +1,89 @@
+
+#### 스토어드 프로그램
+- MySQL에서 제공하는 프로그램 언어 기능
+- 쿼리를 하나로 묶어 이름을 붙이고 호출하는 원리로 동작
+- Stored Procedure
+- Stored Function
+- Trigger
+- Cursor
+
+- 변수 선언
+	- DECLARE 변수 이름 데이터 형식;
+	- `DECLARE num1 INT;` num1 변수 선언
+- 값 대입
+	- SET 변수이름 = 값;
+	- `SET num1=100;` num1 변수에 값 대입
+
+#### Stored Procedure
+- 쿼리의 집합으로서 어떠한 동작을 일관 처리하는데 사용
+- 모듈화해서 필요할 때마다 호출
+
+- 스토어드 프로시저의 코딩할 부분을 묶는 역할
+	- `DELIMITER $$`
+	- 종료 문자를 `$$`으로 변경한다
+
+```SQL
+DELIMITER $$
+CREATE PROCEDURE 스토어드프로시저이름(매개변수)
+BEGIN
+	SQL 프로그램 코딩부
+	
+END $$
+DELIMITER;
 ```
-mysql> DELIMITER ;
-mysql> DELIMITER $$
-mysql> CREATE PROCEDURE CAL_SUM()
-    -> BEGIN
-    -> DECLARE i INT;
-    -> DECLARE sum INT;
-    -> SET i=1;
-    -> SET sum=0;
-    -> myLoop: WHILE (i<=100) DO
-    -> IF(i%5=0) THEN
-    -> SET i=i+1;
-    -> ITERATE myLoop;
-    -> END IF;
-    -> SET sum = sum +i;
-    -> IF (sum > 500) THEN
-    -> SET sum = sum -i;
-    -> LEAVE myLoop;
-    -> END IF;
-    -> SET i=i+1;
-    -> END WHILE myLoop;
-    -> SELECT sum AS TOTAL;
-    -> END $$
-Query OK, 0 rows affected (0.04 sec)
+
+- 생성한 스토어드 프로시저 호출(실행)
+	- `CALL 스토어드프로시저이름();`
+
+- 입력 매개변수 지정
+	- `IN 입력매개변수이름 데이터형식`
+- 출력 매개변수 지정
+	- `OUT 출력매개변수이름 데이터형식`
+- 입력 매개변수가 있는 스토어드 프로시저 실행
+	- `CALL 프로시저이름(전달값)`
+
+```SQL
+DELIMITER $$
+CREATE PROCEDURE userPROC()
+BEGIN
+	SELECT * FROM EMP;
+	SELECT * FROM DEPT;
+END $$
+DELIMITER ;
+
+CALL userPROC();
+```
+
+- 저장된 스토어드 프로시저의 확인
+	- `SHOW CREATE PROCEDURE userPROC;`
+
+- Stored Procedure의 활용
+	- STD 테이블 생성
+
+
+```
+DELIMITER $$
+CREATE PROCEDURE CAL_SUM()
+BEGIN
+DECLARE i INT;
+DECLARE sum INT;
+SET i=1;
+SET sum=0;
+myLoop: WHILE (i<=100) DO
+IF(i%5=0) THEN
+SET i=i+1;
+ITERATE myLoop;
+END IF;
+SET sum = sum +i;
+IF (sum > 500) THEN
+SET sum = sum -i;
+LEAVE myLoop;
+END IF;
+SET i=i+1;
+END WHILE myLoop;
+SELECT sum AS TOTAL;
+END $$
+DELIMITER ;
 ```
 
 
