@@ -180,39 +180,83 @@ CALL RANK_SAL(7876);
 
 - WHILE문 
 	- 조건이 참인 동안 while 문 내의 명령을 반복함
-	- 
-
-
-
-
-
----
-
+```sql
+WHILE 조건 DO
+	SQL 명령문;
+END WHILE;
 ```
+
+- LABEL지정
+	- WHILE 문에 LABEL을 지정
+- ITERATE문
+	- ITERATE 문을 만나면 바로 WHILE 문으로 이동하여 다시 조건 비교
+- LEAVE문
+	- LEAVE 문을 만나면 WHILE 문을 빠져나옴
+
+예제
+- 1~100의 수 중 5의 배수를 제외한 나머지 수들의 합계를 구하는데, 합이 500이 넘지 않도록 하는 프로그램
+
+```SQL
 DELIMITER $$
 CREATE PROCEDURE CAL_SUM()
 BEGIN
-DECLARE i INT;
-DECLARE sum INT;
-SET i=1;
-SET sum=0;
+	DECLARE i INT;
+	DECLARE sum INT;
+	SET i=1;
+	SET sum=0;
 myLoop: WHILE (i<=100) DO
-IF(i%5=0) THEN
-SET i=i+1;
-ITERATE myLoop;
-END IF;
+	IF(i%5=0) THEN
+		SET i=i+1;
+		ITERATE myLoop;
+	END IF;
 SET sum = sum +i;
-IF (sum > 500) THEN
-SET sum = sum -i;
-LEAVE myLoop;
-END IF;
+	IF (sum > 500) THEN
+		SET sum = sum -i;
+		LEAVE myLoop;
+	END IF;
 SET i=i+1;
 END WHILE myLoop;
+
 SELECT sum AS TOTAL;
+
 END $$
 DELIMITER ;
 ```
 
+- Exception
+	- 오류 처리 DECLARE 액션 HANDLER FOR 오류조건 처리할 문장;
+		- 액션 : 오류가 발생했을 때의 행동을 정의
+			- CONTINUE ; 처리할 문장 부분을 처리하고 계속 진행
+			- EXIT ; 처리할 문장 부분을 처리하고 Stored Procedure 종료
+		- 오류 조건 : 어떤 오류를 처리할 것인지 지정
+		- 오류 조건 값
+			- MYSQL_ERRORCODE
+			- SQLSTATE
+			- SQLWARNING
+			- SQLEXCEPTION
+
+- Stored Function 스토어드 함수
+	- 사용자 정의 함수
+	- SELECT문 안에서 호출
+	- RETURNS문으로 하나의 값을 반환
+```sql
+DELIMITER $$
+CREATE FUNCTION 스토어드 함수 이름(매개변수)
+	RETURNS 반환 형식
+BEGIN 
+	SQL 프로그래밍 코딩부
+	RETURN 반환값;
+END $$
+DELIMITER ;
+SELECT 스토어드함수이름();
+```
+
+
+- 스토어드 함수 생성 시 시스템 변수인 log_bin_trust_function_creators를 on으로 변경
+```sql
+SHOW global variables like 'log_bin_trust_function_creators';
+SET global log_bin_trust_function_creators = 1;
+```
 
 ```
 mysql> SET GLOBAL log_bin_trust_function_creators=1;
@@ -227,17 +271,46 @@ mysql> SHOW GLOBAL VARIABLES LIKE 'log_bin_trust_function_creators';
 1 row in set (0.00 sec)
 ```
 
+- Stored Function 활용
+- 출생연도를 입력하면 나이가 출력되는 함수
+```SQL
+DELIMITER $$
+CREATE FUNCTION getAgeFunc(byear INT)
+	RETURNS INT
+BEGIN
+	DECLARE age INT;
+	SET age = YEAR(CURDATE()) - byear +1;
+	RETURN age;
+END $$
+DELIMITER;
+
+SELECT getAgeFunc(1988);
+```
+- 10%의 세율을 얻는 함수
+```sql
+DELIMITER $$
+CREATE FUNCTION tax(p_value INT)
+	RETURNS DECIMAL(5,2)
+BEGIN
+	RETURN (p_value * 0.1);
+END $$
+DELIMITER ;
+
+SELECT tax(1300);
+```
+
+- Stored Function 생성한 함수 확인 
+	- SHOW CREATE FUNCTION 함수명;
+
+- 프로시저 삭제 : DROP PROCEDURE 프로시저명;
+- 함수 삭제 : DROP FUNCTION 함수명;
+
+![[Pasted image 20261211125150.png]]
+
+---
+
 
 ```
-mysql> DELINITER ;
-    -> DELIMITER;
-    -> ^C
-mysql> CALL userPROC();
-    -> ^C
-mysql>
-mysql> clear
-mysql> clear()
-    -> ^C
 mysql> DELIMITER $$
 mysql> CREATE PROCEDURE userPROC()
     -> BEGIN
@@ -279,8 +352,6 @@ mysql> CALL userPROC();
 
 Query OK, 0 rows affected (0.13 sec)
 
-mysql> SHOW CREATE PROCEDURE userPROC();
-ERROR 1064 (42000): You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near '()' at line 1
 mysql> SHOW CREATE PROCEDURE userPROC;
 +-----------+-----------------------------------------------------------------------------------------------------------------------+-----------------------------------------------------------------------------------------------------------+----------------------+----------------------+--------------------+
 | Procedure | sql_mode                                                                                                              | Create Procedure                                                                                          | character_set_client | collation_connection | Database Collation |
@@ -307,14 +378,7 @@ collation_connection: cp850_general_ci
   Database Collation: utf8mb4_0900_ai_ci
 1 row in set (0.00 sec)
 
-mysql> CREATE TABLE STD(
-    -> SNO INT PRIMARY KEY,
-    -> SNAME VARCHAR(14) NOT NULL,
-    -> AGE INT NOT NULL);
-ERROR 1064 (42000): You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near 'STD(
-SNO INT PRIMARY KEY,
-SNAME VARCHAR(14) NOT NULL,
-AGE INT NOT NULL)' at line 1
+
 mysql> CREATE TABLE STD
     -> (
     -> SNO INT PRIMARY KEY,
@@ -332,13 +396,6 @@ mysql> CREATE PROCEDURE ADD_STD
     -> END $$
 Query OK, 0 rows affected (0.03 sec)
 
-mysql> DELIMITER;
-    -> DELIMITER ;
-    -> CALL ADD_STD(10,'PARK',21);
-    -> ^C
-mysql> CALL ADD_STD(10,'PARK',21);
-    -> CALL ADD_STD(20,'JANG',18);
-    -> ^C
 mysql> DELIMITER ;
 mysql> CALL ADD_STD(20,'JANG',18);
 Query OK, 1 row affected (0.04 sec)
@@ -535,12 +592,7 @@ mysql> CREATE PROCEDURE errorProc2()
     -> END $$
 Query OK, 0 rows affected (0.03 sec)
 
-mysql> DELIMITER;
-    -> CALL errorProc2();
-    -> ^C
-mysql> CALL errorProc2();
-    -> DELIMITER ;
-    -> ^C
+
 mysql> CALL errorProc2();
     -> CALL errorProc2() $$
 +--------+------------+----------+
@@ -582,9 +634,7 @@ Query OK, 0 rows affected (0.02 sec)
 Query OK, 0 rows affected (0.03 sec)
 
 mysql> DELIMITER ;
-mysql> SHOW GLOBAL VARIABLES LIKE 'log_bin_trust_function_creators";
-    '> SHOW GLOBAL VARIABLES LIKE 'log_bin_trust_function_creators';
-    '> ^C
+
 mysql> SHOW GLOBAL VARIABLES LIKE 'log_bin_trust_function_creators';
 +---------------------------------+-------+
 | Variable_name                   | Value |
@@ -593,10 +643,7 @@ mysql> SHOW GLOBAL VARIABLES LIKE 'log_bin_trust_function_creators';
 +---------------------------------+-------+
 1 row in set (0.10 sec)
 
-mysql> SET GLOBAL LIKE log_bin_trust_function_creators=1;
-ERROR 1064 (42000): You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near 'LIKE log_bin_trust_function_creators=1' at line 1
-mysql> SET GLOBAL LIKE 'log_bin_trust_function_creators'=1;
-ERROR 1064 (42000): You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near 'LIKE 'log_bin_trust_function_creators'=1' at line 1
+
 mysql> SET GLOBAL log_bin_trust_function_creators=1;
 Query OK, 0 rows affected, 1 warning (0.03 sec)
 
