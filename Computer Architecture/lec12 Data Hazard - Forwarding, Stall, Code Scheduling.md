@@ -55,7 +55,7 @@ ID/EX.MemRead가 1이라는 것은 EX 단계에 lw가 있다는 뜻입니다.
 2. PCWrite = 0, IF/IDWrite = 0으로 만들어 PC와 IF/ID 갱신을 막습니다. 그러면 ID에 있던 명령어는 다시 해독되고, IF에 있던 명령어는 다시 인출됩니다.
 3. 1클럭 뒤에 lw가 MEM을 마치면, 그 값을 MEM/WB에서 EX로 포워딩합니다.
 
-**6) 두 유닛 비교 (2022 기출 13~19번이 이 차이를 물었습니다)**
+**6) 두 유닛 비교**
 
 |       | Forwarding unit                 | Hazard detection unit           |
 | ----- | ------------------------------- | ------------------------------- |
@@ -66,7 +66,7 @@ ID/EX.MemRead가 1이라는 것은 EX 단계에 lw가 있다는 뜻입니다.
 **7) 코드 스케줄링**  
 lw 바로 다음에 그 결과를 쓰지 않도록, 독립적인 명령어를 사이에 끼워 넣습니다. lw와 사용 명령어 사이에 한 칸만 떨어져 있어도 MEM/WB에서 포워딩되므로 스톨이 없습니다.
 
-### 교재 예제 1: Dependence Detection (2022 기출 5번에 그대로 나온 코드)
+### 교재 예제 1: Dependence Detection
 
 ```
 sub $2,  $1, $3
@@ -181,10 +181,7 @@ sw  $t5, 12($s0)
 	- EX 단계에 위치한다. ID 단계에 위치하여 IF/ID 레지스터의 레지스터 번호를 비교하는 것은 hazard detection unit
 - ★(b) Hazard detection unit은 EX 단계에 있는 lw의 rt 번호와 ID 단계에 있는 명령어의 rs·rt 번호를 비교한다.
 	- 예
-	- **정답은 "예"입니다**  
 "EX 단계에 있는 lw의 rt"가 바로 ID/EX.RegisterRt이고, "ID 단계에 있는 명령어의 rs·rt"가 IF/ID.RegisterRs와 RegisterRt입니다. 이것은 hazard detection 조건을 문장으로 풀어 쓴 것입니다.
-
-15(a)의 해설은 맞게 쓰셨는데 (b)에서 헷갈리신 이유는, **단계 이름과 파이프라인 레지스터 이름을 연결하는 규칙**이 아직 자리 잡지 않았기 때문으로 보입니다.
 
 > **X/Y 레지스터에 들어 있는 것은 지금 Y 단계에 있는 명령어의 정보입니다.**
 > 
@@ -199,8 +196,7 @@ sw  $t5, 12($s0)
 | ---------------- | ----------------------------- | ----------------------------------- |
 | Hazard detection | ID/EX.Rt와 IF/ID.Rs·Rt         | **EX의 lw** vs **ID의 다음 명령어**        |
 | Forwarding       | EX/MEM·MEM/WB.Rd와 ID/EX.Rs·Rt | **MEM·WB의 앞 명령어** vs **EX의 현재 명령어** |
-구분하는 요령은 두 가지입니다. 비교 대상에 IF/ID가 들어가면 hazard detection이고, 비교 대상에 EX/MEM이나 MEM/WB가 들어가면 forwarding입니다. 2022 기출 13번("포워딩을 위해 레지스터 번호 충돌을 검사하는 유닛이다", 그림은 hazard detection unit → 아니오)이 바로 이 구분을 묻는 문제였습니다.
-
+구분하는 요령은 두 가지입니다. 비교 대상에 IF/ID가 들어가면 hazard detection이고, 비교 대상에 EX/MEM이나 MEM/WB가 들어가면 forwarding입니다.
 - (c) EX/MEM과 MEM/WB 양쪽에서 동시에 포워딩 조건이 성립하면 MEM/WB 값을 사용한다.
 	- 아니오
 	- EX/MEM이 더 최근 값이기 때문에 EX/MEM을 우선한다.
