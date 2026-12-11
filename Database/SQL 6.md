@@ -311,14 +311,6 @@ SELECT tax(1300);
 
 
 ```
-mysql> DELIMITER $$
-mysql> CREATE PROCEDURE userPROC()
-    -> BEGIN
-    -> SELECT * FROM EMP;
-    -> SELECT * FROM DEPT;
-    -> END $$
-ERROR 1304 (42000): PROCEDURE userPROC already exists
-mysql> DELIMITER ;
 mysql> CALL userPROC();
 +-------+--------+-----------+------+------------+---------+---------+--------+
 | EMPNO | ENAME  | JOB       | MGR  | HIREDATE   | SAL     | COMM    | DEPTNO |
@@ -577,11 +569,7 @@ mysql> CALL errorProc1();
 Query OK, 0 rows affected (0.06 sec)
 
 mysql> DELIMITER $$
-mysql> CREATE PROCEDURE errorProc2()
-    -> BEGIN
-    -> DECLARE EXIT HANDLER FOR 1146
-    -> SELECT '이 테이블은 존재하지 않습니다
-    '> ^C
+
 mysql> CREATE PROCEDURE errorProc2()
     -> BEGIN
     -> DECLARE EXIT HANDLER FOR 1146
