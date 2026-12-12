@@ -27,7 +27,7 @@ DELIMITER ;
 	- UPDATE 트리거에서는 NEW와 OLD를 모두 사용함
 	- OLD →DELETE로 삭제된 데이터 또는 UPDATE로 바뀌기 전의 데이터 
 	- NEW →INSERT로 삽입된 데이터 또는 UPDATE로 바뀐 후의 데이터
-![[Pasted image 20261211125254.png]]![[Pasted image 20261211125304.png|395]]
+![[Pasted image 20261211125254.png]]![[Pasted image 20261211125304.png|638]]
 
 - Trigger의 활용
 - 변경되기 전 데이터를 저장할 백업 테이블 생성
