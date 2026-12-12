@@ -87,8 +87,41 @@ DELIMITER;
 - 프로시저 내부에서 복수 행을 처리할 때 사용하는 구성요소
 - 파일 포인터가 열린 파일에서의 현재 위치를 표시하는 것처럼 커서는 결과 집합에서 현재 위치를 표시
 - 쿼리의 결과 행 집합에서 한 행씩 옮겨가며 명령 처리
+- 커서 기본 사용 순서
+	- DECLARE - OPEN - FETCH - CLOSE
 ![[Pasted image 20261211131553.png|435]]
 
+```sql
+DELIMITER $$
+CREATE PROCEDURE info_hiredate(IN p_year CHAR(5))
+BEGIN
+	DECLARE cnt INT DEFAULT 0;
+	DECLARE empName VARCHAR(10);
+	DECLARE endOfRow BOOLEAN DEFAULT FALSE; //행의 끝 여부
+	
+	DECLARE userCursor CURSOR FOR //커서 선언
+		SELECT ename
+		FROM emp
+		WHERE YEAR(HIREDATE) = p_year;
+		
+	DECLARE CONTINUE HANDLER FOR NOT FOUND SET endOfRow = TRUE;
+	//행의 끝일 때 HANDLER 정의
+	
+	OPEN userCursor; //커서 열기
+	cloop: WHILE TRUE DO
+		FETCH userCURSOR INTO empName;
+		IF endOfRow THEN
+			LEAVE cloop;
+		END IF;
+		
+		SET cnt=cnt+1;
+		SELECT CONCAT(cnt, '번', empName);
+		
+	END WHILE;
+	CLOSE userCursor;
+END $$
+DELIMITER ;
+```
 ### Index
 - SQL 명령문의 처리 속도를 향상시키기 위해 특정 컬럼에 대해 생성하는 개체
 	- 데이터 검색 시 데이터에 더 빠른 접근
